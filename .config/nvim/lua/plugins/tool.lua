@@ -4,6 +4,7 @@ return {
   require('plugins.tools.fzf'),
   require('plugins.tools.neoclip'),
   require('plugins.tools.codebridge'),
+  require('plugins.tools.vsc-diff'),
   require('plugins.tools.session-manager'),
   require('plugins.tools.spectre'),
   require('plugins.tools.telescope'),
