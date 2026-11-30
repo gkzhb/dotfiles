@@ -1,4 +1,8 @@
-# Fish tvn：worktree → tuios session
+# tuios worktree → session（prefix+t / Fish tvn）
+
+**Ctrl+F → t**（`prefix+t`）在 popup 中调用 `worktree-session.py --pick --terminal-mode`：自动识别当前 tuios session 所属 Git 仓库，用 Television 列出该项目的所有现有 worktree，选中后复用对应 session 切换，不存在则创建新 session 并切换。替换默认 `prefix+t` 的 `prefix_window`（窗口子前缀，其功能均有其他快捷键或命令面板入口）。
+
+在 shell 中也可直接调用 `tvn`：
 
 ```fish
 tvn                        # 当前仓库
@@ -6,7 +10,13 @@ tvn ~/gitrep/project       # 指定仓库，可从仓库外调用
 tvn --help
 ```
 
-依赖 fish、git、tv、Python 3、tuios；使用现有 `git-worktrees` channel 和 `tv-helper.py` 的 hex JSON token / NUL 路径协议，不解析展示文本、不使用 eval。取消 picker 不创建 session、不改变当前 shell CWD；只选择已有 worktree，不修改 Git。
+依赖 git、tv、Python 3、tuios（`tvn` 另需 fish）；使用现有 `git-worktrees` channel 和 `tv-helper.py` 的 hex JSON token / NUL 路径协议，不解析展示文本、不使用 eval。取消 picker 不创建 session、不改变当前 shell CWD；只选择已有 worktree，不修改 Git。
+
+## 快捷键与 popup 行为
+
+- `prefix+t` 识别当前 session 的项目目录：优先使用 `tuios ls --json` 的 `worktree.path`（若当前 worktree 已被删除则回退到 `worktree.repo_root`），无 `worktree` 元数据时按第一个窗口的本地 pane CWD 推导 Git 根目录，不受当前焦点 pane 或启动 PWD 影响。
+- `--terminal-mode` 在 popup 启动时检查当前 session 的客户端：仅有一个客户端显示源 session 时自动发送 `TerminalMode`，从 window mode 呼出也可直接键入搜索；多个客户端时跳过自动切换并在标题提示按 `i` 输入。
+- 使用独立 `television/tuios-session-switcher.toml` 配置（不共享查询历史、禁用多选）。
 
 ## 对应关系
 
@@ -28,7 +38,7 @@ tvn --help
 ## 测试
 
 ```sh
-python3 -m unittest discover -s dotfiles/.config/tuios/tests -p "test_worktree_session.py" -v
+python3 -B -m unittest discover -s dotfiles/.config/tuios/tests -p "test_worktree_session.py" -v
 ```
 
-测试使用临时 Git 仓库、命令替身和真实 fish（Television 使用替身），不切换/创建/删除用户现有 session。26 项回归已通过，覆盖自动命名、改名/冒号名称、main/linked worktree、软链接与特殊路径、取消、同名目录及错误/超时保护；未进行真实客户端切换的端到端测试。
+测试使用临时 Git 仓库、命令替身和真实 fish（Television 使用替身），不切换/创建/删除用户现有 session。回归覆盖 `prefix+t` popup 模式、当前 session 仓库解析、多客户端提示、自动命名、改名/冒号名称、main/linked worktree、软链接与特殊路径、取消、同名目录及错误/超时保护；未进行真实客户端切换的端到端测试。

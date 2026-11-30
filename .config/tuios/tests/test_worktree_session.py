@@ -284,6 +284,105 @@ sys.exit(int(os.environ.get('PICKER_STATUS','0')))
         self.assertEqual(self.fish(str(self.base)).returncode, 1)
         self.assertEqual(self.calls(), [])
 
+    def pick(self, *args, selection=None, picker_status=0, session='source'):
+        if selection is None:
+            selection = json.dumps(str(self.target), ensure_ascii=True).encode().hex()
+        env = dict(self.env, SELECTION=selection, PICKER_STATUS=str(picker_status))
+        if session is not None:
+            env['TUIOS_SESSION'] = session
+        return subprocess.run([shutil.which('python3'), str(ROOT / 'worktree-session.py'),
+                               '--pick', *args], cwd=self.base, env=env, capture_output=True)
+
+    def test_pick_uses_session_worktree_not_caller_cwd_and_reuses_session(self):
+        self.set_state(sessions=[
+            self.row('source', path=self.repo),
+            self.row('target-session', path=self.target),
+        ])
+        result = self.pick('--terminal-mode')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls()
+        self.assertIn(['call', 'run-command',
+                       json.dumps({'session': 'source', 'command': 'TerminalMode'})], calls)
+        tv_call = next(c for c in calls if c[0] == 'tv')
+        self.assertEqual(tv_call[:3], ['tv', 'git-worktrees', str(self.repo)])
+        self.assertIn('--config-file', tv_call)
+        self.assertIn('--no-remote', tv_call)
+        self.assertEqual(self.switch_params(), {'name': 'target-session', 'session': 'source'})
+        self.assertFalse(any(c[0] == 'new' for c in calls))
+
+    def test_pick_creates_missing_worktree_session_from_first_pane_fallback(self):
+        subdir = self.repo / 'sub'
+        subdir.mkdir()
+        self.set_state(
+            sessions=[dict(name='source', windows=[{'id': 'one'}])],
+            panes={'panes': [dict(session='source', window_id='one', cwd=str(subdir))]},
+        )
+        result = self.pick()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls()
+        tv_call = next(c for c in calls if c[0] == 'tv')
+        self.assertEqual(tv_call[:3], ['tv', 'git-worktrees', str(self.repo)])
+        self.assertEqual(calls[-2], ['new', '--detach', '--cwd', str(self.target)])
+        self.assertEqual(self.switch_params(), {'name': 'session-7', 'client': 'source-client'})
+
+    def test_pick_gone_worktree_falls_back_to_repo_root(self):
+        self.set_state(sessions=[
+            dict(name='source', worktree={'path': str(self.base / 'gone'),
+                                          'repo_root': str(self.repo), 'gone': True}),
+            self.row('target-session', path=self.target),
+        ])
+        result = self.pick()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        tv_call = next(c for c in self.calls() if c[0] == 'tv')
+        self.assertEqual(tv_call[:3], ['tv', 'git-worktrees', str(self.repo)])
+        self.assertEqual(self.switch_params(), {'name': 'target-session', 'session': 'source'})
+
+    def test_pick_multiple_clients_skips_terminal_mode_and_warns_in_header(self):
+        self.set_state(
+            sessions=[
+                self.row('source', path=self.repo),
+                self.row('target-session', path=self.target),
+            ],
+            clients=[{'client_id': 'c1', 'session': 'source'},
+                     {'client_id': 'c2', 'session': 'source'}],
+        )
+        result = self.pick('--terminal-mode')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls()
+        self.assertFalse(any(c[:2] == ['call', 'run-command'] for c in calls))
+        tv_call = next(c for c in calls if c[0] == 'tv')
+        header = tv_call[tv_call.index('--input-header') + 1]
+        self.assertIn('press i', header)
+
+    def test_pick_cancel_does_not_create_or_switch(self):
+        self.set_state(sessions=[self.row('source', path=self.repo)])
+        for selection, status in (('', 130), ('', 0)):
+            with self.subTest(status=status):
+                self.log.unlink(missing_ok=True)
+                result = self.pick(selection=selection, picker_status=status)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertFalse(any(c[0] in ('new', 'call') for c in self.calls()))
+
+    def test_pick_non_git_or_missing_session_fails_before_tv(self):
+        self.set_state(
+            sessions=[dict(name='source', windows=[{'id': 'one'}])],
+            panes={'panes': [dict(session='source', window_id='one', cwd=str(self.base))]},
+        )
+        self.assertEqual(self.pick().returncode, 1)
+        self.assertFalse(any(c[0] == 'tv' for c in self.calls()))
+        self.assertEqual(self.pick(session=None).returncode, 1)
+
+    def test_config_binds_prefix_t_and_unbinds_prefix_window(self):
+        import tomllib
+        config = tomllib.loads((ROOT / 'config.toml').read_text())
+        keys = config['keybindings']
+        self.assertEqual(keys['leader_key'], 'ctrl+f')
+        self.assertEqual(keys['prefix_mode']['prefix_window'], [])
+        binding = next(row for row in keys['command'] if row['key'] == 'prefix+t')
+        self.assertEqual(binding['type'], 'popup')
+        self.assertEqual(binding['command'],
+                         'python3 ~/.config/tuios/worktree-session.py --pick --terminal-mode')
+
 
 if __name__ == '__main__':
     unittest.main()

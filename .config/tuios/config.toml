@@ -203,6 +203,8 @@ prefix_next_attention = []
 # Ctrl+F c opens the first empty workspace; Ctrl+F w creates a window.
 new_workspace = ["c"]
 prefix_new_window = ["w"]
+# Reserve Ctrl+F t for switching/creating Git worktree sessions (tvn popup).
+prefix_window = []
 prefix_workspace = []
 # Ctrl+F s uses the fzf popup command below; disable the native list.
 prefix_session_switcher = []
@@ -275,6 +277,14 @@ key = "prefix+s"
 type = "popup"
 command = "python3 ~/.config/tuios/session-switcher.py --inline --terminal-mode"
 description = "Sessions (Television · directory · Git)"
+
+# Ctrl+F t picks an existing Git worktree of the session's repository and
+# switches to its tuios session (reusing by path, or creating if missing).
+[[keybindings.command]]
+key = "prefix+t"
+type = "popup"
+command = "python3 ~/.config/tuios/worktree-session.py --pick --terminal-mode"
+description = "Worktree sessions (Television · Git)"
 
 # Ctrl+F Shift+E opens the session project (including linked worktrees) in VS Code.
 # Lowercase e continues to focus/leave the sidebar.
