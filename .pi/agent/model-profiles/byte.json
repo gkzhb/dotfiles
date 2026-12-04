@@ -12,7 +12,7 @@
           "id": "ds-v4-flash",
           "name": "DeepSeek Flash",
           "input": ["text", "image"],
-          "contextWindow": 500000,
+          "contextWindow": 800000,
           "maxTokens": 32000,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -26,10 +26,27 @@
           }
         },
         {
+          "id": "MiniMax-M4",
+          "name": "MiniMax-M4",
+          "input": ["text", "image"],
+          "contextWindow": 800000,
+          "maxTokens": 262144,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
           "id": "MiniMax-M3.1-Flash",
           "name": "MiniMax M3.1 Flash",
           "input": ["text", "image"],
-          "contextWindow": 1000000,
+          "contextWindow": 800000,
           "maxTokens": 512000,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -46,7 +63,7 @@
           "id": "gemini-4-neon-chat",
           "name": "Gemini 4 Neon",
           "input": ["text", "image"],
-          "contextWindow": 500000,
+          "contextWindow": 800000,
           "maxTokens": 32000,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -63,7 +80,7 @@
           "id": "gpt-6.1-sol",
           "name": "GPT 6.1 Sol",
           "input": ["text", "image"],
-          "contextWindow": 500000,
+          "contextWindow": 800000,
           "maxTokens": 32000,
           "reasoning": true,
           "thinkingLevelMap": {

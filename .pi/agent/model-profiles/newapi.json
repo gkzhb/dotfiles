@@ -12,7 +12,7 @@
             "text",
             "image"
           ],
-          "contextWindow": 500000,
+          "contextWindow": 800000,
           "maxTokens": 32000,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -32,7 +32,7 @@
             "text",
             "image"
           ],
-          "contextWindow": 500000,
+          "contextWindow": 800000,
           "maxTokens": 32000,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -52,7 +52,7 @@
             "text",
             "image"
           ],
-          "contextWindow": 512000,
+          "contextWindow": 800000,
           "maxTokens": 128000,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -72,8 +72,28 @@
             "text",
             "image"
           ],
-          "contextWindow": 512000,
+          "contextWindow": 800000,
           "maxTokens": 128000,
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "high": "high",
+            "low": "low",
+            "max": "max",
+            "medium": "medium",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "id": "MiniMax-M4",
+          "name": "MiniMax-M4",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 800000,
+          "maxTokens": 262144,
           "reasoning": true,
           "thinkingLevelMap": {
             "high": "high",
@@ -92,7 +112,7 @@
             "text",
             "image"
           ],
-          "contextWindow": 1000000,
+          "contextWindow": 800000,
           "maxTokens": 512000,
           "reasoning": true,
           "thinkingLevelMap": {
@@ -112,7 +132,7 @@
             "text",
             "image"
           ],
-          "contextWindow": 1000000,
+          "contextWindow": 800000,
           "maxTokens": 380000,
           "reasoning": true
         },
@@ -123,7 +143,7 @@
             "text",
             "image"
           ],
-          "contextWindow": 1000000,
+          "contextWindow": 800000,
           "maxTokens": 380000,
           "reasoning": true
         }
