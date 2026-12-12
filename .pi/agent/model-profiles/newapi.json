@@ -46,8 +46,8 @@
           }
         },
         {
-          "id": "gpt-6.2-astra",
-          "name": "GPT 6.2 Astra",
+          "id": "gpt-6.3-astra",
+          "name": "GPT 6.3 Astra",
           "input": [
             "text",
             "image"
