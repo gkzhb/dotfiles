@@ -63,7 +63,8 @@ local function run()
   })
   local lazyConfig = require('lazy.core.config')
   assert(lazyConfig.plugins['codediff.nvim'])
-  assert(not lazyConfig.plugins['codediff.nvim']._.loaded, 'CodeDiff must remain command-lazy')
+  assert(not lazyConfig.plugins['codediff.nvim']._.loaded, 'CodeDiff must remain lazy until invoked')
+  assert(vim.fn.maparg('<leader>gl', 'n') ~= '', 'Missing global CodeDiff explorer shortcut')
   local tool = table.concat(vim.fn.readfile(configRoot .. '/lua/plugins/tool.lua'), '\n')
   assert(tool:find("require('plugins.tools.vsc-diff')", 1, true), 'Missing tool loader import')
   assert(vim.fn.maparg('dd', 'n') == '', 'No global dd override')
@@ -85,12 +86,84 @@ local function run()
   git(root, 'add', 'added.txt')
   write(root .. '/untracked name.txt', { 'untracked' })
 
+  -- Opening a project file from outside its repository must still find its tree.
+  vim.cmd.cd(temp)
+  vim.cmd.edit(root .. '/mixed.txt')
+  local lifecycle = require('codediff.ui.lifecycle')
+  vim.api.nvim_feedkeys(vim.g.mapleader .. 'gl', 'xt', false)
+  waitFor(function()
+    return lifecycle.get_explorer(vim.api.nvim_get_current_tabpage()) ~= nil
+  end, 'Global shortcut must open CodeDiff explorer from the current file repository')
+  assert(lifecycle.get_session(vim.api.nvim_get_current_tabpage()).git_root == root)
+  assert(vim.fn.getcwd() == temp, 'Opening explorer must not change cwd')
+  local explorer = lifecycle.get_explorer(vim.api.nvim_get_current_tabpage())
+  local function explorerVisible()
+    return explorer.split.winid and vim.api.nvim_win_is_valid(explorer.split.winid)
+  end
+  assert(explorerVisible(), 'Explorer must initially be visible')
+  waitFor(function()
+    local mapping = vim.fn.maparg('<leader>gl', 'n', false, true)
+    return mapping.buffer == 1 and mapping.callback ~= nil
+  end, 'Missing local explorer toggle')
+  local toggle = vim.fn.maparg('<leader>gl', 'n', false, true)
+  toggle.callback()
+  waitFor(function()
+    return not explorerVisible()
+  end, 'Shortcut must hide explorer')
+  toggle.callback()
+  waitFor(explorerVisible, 'Shortcut must show explorer')
+  vim.cmd.tabclose()
+  assert(vim.fn.maparg('<leader>gl', 'n') ~= '', 'Global shortcut must survive closing CodeDiff')
+  count = count + 1
+
   -- Keep cwd outside the repository to verify routing uses Fugitive's work tree.
   vim.cmd.cd(temp)
   vim.cmd.edit(root .. '/mixed.txt')
   vim.cmd.Git()
   local statusBuf = vim.api.nvim_get_current_buf()
   local statusTab = vim.api.nvim_get_current_tabpage()
+
+  -- Fugitive's single-file diff has no explorer: gl must open one, not close it.
+  for i, line in ipairs(vim.api.nvim_buf_get_lines(statusBuf, 0, -1, false)) do
+    if line:sub(3) == 'mixed.txt' then
+      vim.api.nvim_win_set_cursor(0, { i, 0 })
+      break
+    end
+  end
+  vim.fn.maparg('dd', 'n', false, true).callback()
+  waitFor(function()
+    local session = lifecycle.get_session(vim.api.nvim_get_current_tabpage())
+    return session and session.mode == 'standalone' and session.stored_diff_result ~= nil
+  end, 'Single-file diff must render before opening its tree')
+  local standaloneTab = vim.api.nvim_get_current_tabpage()
+  local beforeIndex = git(root, 'write-tree')
+  for _, win in ipairs({ lifecycle.get_windows(standaloneTab) }) do
+    vim.api.nvim_set_current_win(win)
+    vim.api.nvim_feedkeys(vim.g.mapleader .. 'gl', 'xt', false)
+    waitFor(function()
+      local tab = vim.api.nvim_get_current_tabpage()
+      return tab ~= standaloneTab and lifecycle.get_explorer(tab) ~= nil
+    end, 'Shortcut from single-file diff must open Git changes tree, not close the diff')
+    assert(lifecycle.get_session(standaloneTab), 'Opening tree must preserve the single-file diff')
+    assert(lifecycle.get_session(vim.api.nvim_get_current_tabpage()).git_root == root)
+    assert(vim.fn.getcwd() == temp, 'Opening tree must not change cwd')
+    vim.cmd.tabclose()
+    vim.api.nvim_set_current_tabpage(standaloneTab)
+    count = count + 1
+  end
+  vim.cmd.tabclose()
+  vim.api.nvim_set_current_tabpage(statusTab)
+  assert(git(root, 'write-tree') == beforeIndex, 'Opening tree must not alter the index')
+
+  vim.api.nvim_feedkeys(vim.g.mapleader .. 'gl', 'xt', false)
+  waitFor(function()
+    local tab = vim.api.nvim_get_current_tabpage()
+    return tab ~= statusTab and lifecycle.get_explorer(tab) ~= nil
+  end, 'Shortcut from Fugitive status must open CodeDiff Git changes tree')
+  assert(lifecycle.get_session(vim.api.nvim_get_current_tabpage()).git_root == root)
+  vim.cmd.tabclose()
+  count = count + 1
+
   local function select(section, filename)
     vim.api.nvim_set_current_tabpage(statusTab)
     local currentSection
@@ -104,7 +177,6 @@ local function run()
     error('Missing status entry: ' .. section .. '/' .. tostring(filename))
   end
 
-  local lifecycle = require('codediff.ui.lifecycle')
   local function compare(section, filename, original, modified, key)
     select(section, filename)
     local beforeIndex = git(root, 'write-tree')

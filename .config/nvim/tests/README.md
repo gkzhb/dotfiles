@@ -1,6 +1,12 @@
 # CodeDiff / Fugitive integration
 
-`:CodeDiff` opens the repository explorer with a left-hand tree and side-by-side diffs.
+`<leader>gl` (Space → g → l) or `:CodeDiff` opens the repository explorer with a
+left-hand tree and side-by-side diffs. In an explorer view, `<leader>gl` toggles the
+sidebar. In a single-file diff, it opens the repository's changes tree in another
+tab without closing the current diff. From Fugitive status it uses the work tree,
+even when Neovim's working directory is outside the repository. The shortcut uses
+CodeDiff's internal lifecycle/Git/view APIs for these special buffers; `:CodeDiff`
+itself still has the plugin's original behavior (closing an existing diff tab).
 In Fugitive status (`<leader>gs`), `dd`, `dv`, `dh`, `ds`, and `dp` open the file
 under the cursor with CodeDiff. Staged entries compare HEAD to the index; unstaged
 entries compare the index to the working tree. Section headings open the explorer.
