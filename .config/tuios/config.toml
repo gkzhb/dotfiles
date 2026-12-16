@@ -131,6 +131,19 @@ focus_follows_mouse = false
 niri_hover_reveals = false
 links = "off"
 dock_workspace_tooltip = false
+dock_workspace_tab_format = "{index} {name}"
+dockbar_position = "top"
+show_clock = true
+dock_workspace_tabs = true
+dock_prefix_indicator = "pill"
+dock_compact = true
+dock_mode_pill = "input"
+window_title_style = "pill"
+window_button_style = "dots"
+
+[dock.tabs]
+activity_marker = "*"
+bell_marker = "!"
 
 [appearance.sidebar]
 enabled = true
@@ -143,6 +156,9 @@ show_numbers = true
 # Keep session, agent and terminal lists on the right.
 sections = "sessions:25,spacer:2,agents:25,spacer:2,terminals:25"
 group_main = true
+row_style = "pill"
+header_style = "icon"
+peek = true
 
 # [panes]
 # navigator_layout = "tree"
@@ -151,7 +167,7 @@ group_main = true
 # Ctrl+F H (prefix_toggle_other_rail) brings it back at this width.
 [appearance.sidebar.left]
 enabled = false
-width = 32
+width = 40
 sections = "files"
 
 [appearance.sidebar.agent_row]
@@ -173,17 +189,17 @@ next_session = []
 prev_session = []
 
 # Reserve Option+digits and Option+Shift+digits for AeroSpace.
-# Switch workspaces with the leader (Ctrl+F), then 1-9 instead.
+# Switch workspaces directly with Ctrl+1 through Ctrl+9, without the leader.
 [keybindings.workspaces]
-switch_workspace_1 = []
-switch_workspace_2 = []
-switch_workspace_3 = []
-switch_workspace_4 = []
-switch_workspace_5 = []
-switch_workspace_6 = []
-switch_workspace_7 = []
-switch_workspace_8 = []
-switch_workspace_9 = []
+switch_workspace_1 = ["ctrl+1"]
+switch_workspace_2 = ["ctrl+2"]
+switch_workspace_3 = ["ctrl+3"]
+switch_workspace_4 = ["ctrl+4"]
+switch_workspace_5 = ["ctrl+5"]
+switch_workspace_6 = ["ctrl+6"]
+switch_workspace_7 = ["ctrl+7"]
+switch_workspace_8 = ["ctrl+8"]
+switch_workspace_9 = ["ctrl+9"]
 move_and_follow_1 = ["ctrl+alt+shift+1"]
 move_and_follow_2 = ["ctrl+alt+shift+2"]
 move_and_follow_3 = ["ctrl+alt+shift+3"]
@@ -200,12 +216,13 @@ move_and_follow_9 = ["ctrl+alt+shift+9"]
 launcher = []
 # Reserve Ctrl+F o for Television's window manager (available via palette otherwise).
 prefix_next_attention = []
-# Ctrl+F c opens the first empty workspace; Ctrl+F w creates a window.
+# Ctrl+F c opens the first empty workspace; Ctrl+F n creates a window.
 new_workspace = ["c"]
-prefix_new_window = ["w"]
+prefix_new_window = ["n"]
 # Reserve Ctrl+F t for switching/creating Git worktree sessions (tvn popup).
 prefix_window = []
-prefix_workspace = []
+# Ctrl+F w enters the workspace prefix; Ctrl+F w r renames the workspace.
+prefix_workspace = ["w"]
 # Ctrl+F s uses the fzf popup command below; disable the native list.
 prefix_session_switcher = []
 prefix_scrollback = []
@@ -216,8 +233,8 @@ last_session = ["tab"]
 prefix_explore = ["e"]
 next_session = []
 prev_session = []
-# Keep next-window on Ctrl+F n.
-prefix_next_window = ["n"]
+# Reserve Ctrl+F n for creating a window; next-window remains in the palette.
+prefix_next_window = []
 prefix_select_1 = []
 prefix_select_2 = []
 prefix_select_3 = []
@@ -227,6 +244,7 @@ prefix_select_6 = []
 prefix_select_7 = []
 prefix_select_8 = []
 prefix_select_9 = []
+# Keep leader+digits alongside the direct Ctrl+digit workspace shortcuts.
 switch_workspace_1 = ["1"]
 switch_workspace_2 = ["2"]
 switch_workspace_3 = ["3"]
@@ -251,6 +269,15 @@ terminal_focus_right = ["ctrl+l"]
 
 # Do not intercept Alt+arrows in the native GUI either.
 [keybindings.gui]
+switch_workspace_1 = ["ctrl+1"]
+switch_workspace_2 = ["ctrl+2"]
+switch_workspace_3 = ["ctrl+3"]
+switch_workspace_4 = ["ctrl+4"]
+switch_workspace_5 = ["ctrl+5"]
+switch_workspace_6 = ["ctrl+6"]
+switch_workspace_7 = ["ctrl+7"]
+switch_workspace_8 = ["ctrl+8"]
+switch_workspace_9 = ["ctrl+9"]
 next_session = []
 prev_session = []
 terminal_focus_left = []
@@ -305,3 +332,6 @@ description = "Manage workspace windows (Television)"
 
 # Machine-specific hosts belong in ~/.config/tuios/config.d/hosts.local.toml.
 # Tuios loads config.d/*.toml automatically; keep [hosts] out of this shared file.
+
+[panes]
+navigator_layout = "cards"
