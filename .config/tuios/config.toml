@@ -160,8 +160,8 @@ row_style = "pill"
 header_style = "icon"
 peek = true
 
-# [panes]
-# navigator_layout = "tree"
+subagent_rows = "tree"
+subagent_collapse = "expanded"
 
 # The focused pane's file list on a separate left rail. Hidden by default;
 # Ctrl+F H (prefix_toggle_other_rail) brings it back at this width.
