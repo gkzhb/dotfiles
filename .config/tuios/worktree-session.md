@@ -1,16 +1,16 @@
-# tuios worktree → session（prefix+t / Fish tvn）
+# tuios worktree → session（prefix+t / Fish worktree-session / wts）
 
 **Ctrl+F → t**（`prefix+t`）在 popup 中调用 `worktree-session.py --pick --terminal-mode`：自动识别当前 tuios session 所属 Git 仓库，用 Television 列出该项目的所有现有 worktree，选中后复用对应 session 切换，不存在则创建新 session 并切换。替换默认 `prefix+t` 的 `prefix_window`（窗口子前缀，其功能均有其他快捷键或命令面板入口）。
 
-在 shell 中也可直接调用 `tvn`：
+在 shell 中可调用 `worktree-session`，或使用短别名 `wts`：
 
 ```fish
-tvn                        # 当前仓库
-tvn ~/gitrep/project       # 指定仓库，可从仓库外调用
-tvn --help
+worktree-session                 # 当前仓库
+wts ~/gitrep/project             # 指定仓库，可从仓库外调用
+worktree-session --help
 ```
 
-依赖 git、tv、Python 3、tuios（`tvn` 另需 fish）；使用现有 `git-worktrees` channel 和 `tv-helper.py` 的 hex JSON token / NUL 路径协议，不解析展示文本、不使用 eval。取消 picker 不创建 session、不改变当前 shell CWD；只选择已有 worktree，不修改 Git。
+依赖 git、tv、Python 3、tuios（`worktree-session` / `wts` 另需 fish）；使用现有 `git-worktrees` channel 和 `tv-helper.py` 的 hex JSON token / NUL 路径协议，不解析展示文本、不使用 eval。取消 picker 不创建 session、不改变当前 shell CWD；只选择已有 worktree，不修改 Git。
 
 ## 快捷键与 popup 行为
 
@@ -31,7 +31,7 @@ tvn --help
 ## 现有实现对比
 
 - 本机（未纳入共享仓库）的 `~/.config/fish/functions/ttv.fish` 已实现 tmux worktree/session 切换：固定 `~/gitrep/forgev3_fe`，按 `session_path` 复用，内部 switch-client、外部 attach。它仍期待原始路径，而共享 channel 已改为 opaque token，本轮未改旧函数。
-- `tv-worktree.fish` 仅安全选择并 cd；`ta` 是 fzf 已有 tuios session picker。
+- `worktree-cd.fish`（短别名 `wtc`）仅安全选择并 cd；`ta` 是 fzf 已有 tuios session picker。
 - 未发现 herdr 同类 worktree/session 函数；Television 的 `herdr-remote` 是 SSH 主机选择器，并非 worktree 对应关系。
 - tuios 0.12.0 原生 `worktree new` 创建新的 Git worktree，不用于打开当前已存在的 worktree，故这里使用普通 session 创建。
 

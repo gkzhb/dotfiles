@@ -36,6 +36,7 @@ class WorktreeSessionTest(unittest.TestCase):
         config.mkdir(parents=True)
         (config / 'tuios').symlink_to(ROOT, target_is_directory=True)
         (config / 'television').symlink_to(ROOT.parent / 'television', target_is_directory=True)
+        (config / 'fish').symlink_to(ROOT.parent / 'fish', target_is_directory=True)
         self.executable('tuios', r'''import json,os,sys
 from pathlib import Path
 args=sys.argv[1:]
@@ -238,7 +239,7 @@ sys.exit(int(os.environ.get('PICKER_STATUS','0')))
                 helper.run('tuios', 'ls', '--json')
         self.assertEqual(run.call_count, 1)
 
-    def fish(self, *args, selection=None, picker_status=0):
+    def fish(self, *args, selection=None, picker_status=0, command='worktree-session'):
         if not shutil.which('fish'):
             self.skipTest('fish not installed')
         if selection is None:
@@ -246,9 +247,10 @@ sys.exit(int(os.environ.get('PICKER_STATUS','0')))
         env = dict(self.env, SELECTION=selection, PICKER_STATUS=str(picker_status),
                    XDG_CONFIG_HOME=str(self.home / '.config'))
         result = subprocess.run(['fish', '--no-config', '-c',
-                                 'source "$argv[1]"; tvn $argv[2..]; set -l result $status; '
+                                 'set fish_function_path (path dirname "$argv[1]")/../functions; '
+                                 'source "$argv[1]"; "$argv[2]" $argv[3..]; set -l result $status; '
                                  'printf "%s\\0" "$PWD"; exit $result',
-                                 str(ROOT.parent / 'fish/functions/tvn.fish'), *args],
+                                 str(ROOT.parent / 'fish/conf.d/z-aliases.fish'), command, *args],
                                 cwd=self.repo, env=env, capture_output=True)
         self.assertTrue(result.stdout.endswith(os.fsencode(self.repo) + b'\0'))
         return result
@@ -266,6 +268,14 @@ sys.exit(int(os.environ.get('PICKER_STATUS','0')))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.calls()[0], ['tv', 'git-worktrees', str(self.target), '--no-remote'])
         self.assertEqual(self.calls()[-1][0], 'attach')
+
+    def test_fish_short_alias_reuses_session_without_changing_cwd(self):
+        self.set_state(sessions=[self.row()])
+        result = self.fish(str(self.target), command='wts')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.calls()[0], ['tv', 'git-worktrees', str(self.target), '--no-remote'])
+        self.assertEqual(self.calls()[-1], ['attach', '--', 'local:renamed'])
+        self.assertFalse(any(call[0] == 'new' for call in self.calls()))
 
     def test_fish_cancel_or_empty_does_not_call_tuios(self):
         for selection, status in (('', 130), ('', 0)):

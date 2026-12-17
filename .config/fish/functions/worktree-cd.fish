@@ -1,4 +1,4 @@
-function tv-worktree --description 'Select a Git worktree and cd in the current shell'
+function worktree-cd --description 'Select a Git worktree and cd in the current shell'
     set -l selection (command tv git-worktrees --no-remote)
     or return
     if test (count $selection) -ne 1

@@ -1,20 +1,20 @@
-function tvn --description 'Select a Git worktree and reuse or create its tuios session'
+function worktree-session --description 'Select a Git worktree and reuse or create its tuios session'
     argparse h/help -- $argv
     or return 2
     if set -q _flag_help
         printf '%s\n' \
-            '用法: tvn [仓库目录]    用 Television 选择现有 Git worktree' \
+            '用法: worktree-session [仓库目录]    用 Television 选择现有 Git worktree' \
             '按目录复用 tuios session，没有则创建；tuios 内切换，外部 attach。' \
             '默认当前仓库；取消不创建 session，也不改变当前 shell 目录。'
         return 0
     end
     if test (count $argv) -gt 1
-        echo 'tvn: 最多接受一个仓库目录，请使用 tvn --help。' >&2
+        echo 'worktree-session: 最多接受一个仓库目录，请使用 worktree-session --help。' >&2
         return 2
     end
     for dependency in git tv python3 tuios
         if not command -q $dependency
-            echo "tvn: 缺少命令 $dependency。" >&2
+            echo "worktree-session: 缺少命令 $dependency。" >&2
             return 1
         end
     end
@@ -36,7 +36,7 @@ function tvn --description 'Select a Git worktree and reuse or create its tuios 
     set -l decode_status $pipestatus[1]
     test $decode_status -eq 0; or return $decode_status
     if test (count $destination) -ne 1; or not test -d "$destination"
-        echo 'tvn: 请选择一个存在的 worktree 目录。' >&2
+        echo 'worktree-session: 请选择一个存在的 worktree 目录。' >&2
         return 1
     end
     set -l mode --attach

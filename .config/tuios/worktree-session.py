@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reuse or create a local tuios session for an existing Git worktree (tvn / prefix+t)."""
+"""Reuse or create a local tuios session for an existing Git worktree (worktree-session / prefix+t)."""
 import argparse
 import json
 import os
@@ -77,7 +77,7 @@ def list_sessions():
     # Stopped-daemon listings omit all directory/worktree facts. Refuse to
     # duplicate renamed saved sessions rather than guessing from their names.
     if sessions and (result.returncode == 3 or any(row.get('saved') for row in sessions)):
-        raise Error('Daemon is stopped: use ta / tuios attach to restore saved sessions, then retry tvn.')
+        raise Error('Daemon is stopped: use ta / tuios attach to restore saved sessions, then retry worktree-session.')
     return sessions
 
 
@@ -309,7 +309,7 @@ def main(argv=None):
         return open_worktree(args.path, args.switch, source=args.session)
     except (Error, OSError, UnicodeError) as exc:
         message = ''.join(c if c.isprintable() else ' ' for c in str(exc))
-        print('tvn: ' + message, file=sys.stderr)
+        print('worktree-session: ' + message, file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         return 130

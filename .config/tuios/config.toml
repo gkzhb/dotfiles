@@ -219,7 +219,7 @@ prefix_next_attention = []
 # Ctrl+F c opens the first empty workspace; Ctrl+F n creates a window.
 new_workspace = ["c"]
 prefix_new_window = ["n"]
-# Reserve Ctrl+F t for switching/creating Git worktree sessions (tvn popup).
+# Reserve Ctrl+F t for switching/creating Git worktree sessions (worktree-session popup).
 prefix_window = []
 # Ctrl+F w enters the workspace prefix; Ctrl+F w r renames the workspace.
 prefix_workspace = ["w"]

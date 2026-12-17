@@ -1,12 +1,12 @@
 [metadata]
 name = "git-worktrees"
-description = "Browse Git worktrees (use tv-worktree in Fish to cd)"
+description = "Browse Git worktrees (use worktree-cd / wtc in Fish to cd)"
 requirements = ["git", "python3"]
 
 [source]
 command = 'python3 "$HOME/.config/television/tv-helper.py" worktree-list'
 display = '{split:\t:1}'
-# Return an opaque token; tv-worktree decodes it without eval.
+# Return an opaque token; worktree-cd decodes it without eval.
 output = '{split:\t:0}'
 
 [preview]

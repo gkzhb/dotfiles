@@ -185,18 +185,67 @@ class HelperTests(unittest.TestCase):
         config = home / '.config/television'
         config.mkdir(parents=True)
         (config / 'tv-helper.py').symlink_to(HELPER)
+        (home / '.config/fish').symlink_to(TV_ROOT.parent / 'fish', target_is_directory=True)
         bin_dir = self.root / 'bin'
         bin_dir.mkdir()
         fake_tv = bin_dir / 'tv'
         fake_tv.write_text(f'#!{sys.executable}\nprint({h.token(str(destination))!r})\n')
         fake_tv.chmod(0o755)
-        function = TV_ROOT.parent / 'fish/functions/tv-worktree.fish'
-        env = dict(self.env, HOME=str(home), PATH=str(bin_dir) + os.pathsep + os.environ['PATH'])
+        aliases = TV_ROOT.parent / 'fish/conf.d/z-aliases.fish'
+        env = dict(self.env, HOME=str(home), XDG_CONFIG_HOME=str(home / '.config'),
+                   PATH=str(bin_dir) + os.pathsep + os.environ['PATH'])
+        for name in ['worktree-cd', 'wtc']:
+            with self.subTest(command=name):
+                result = subprocess.run(['fish', '--no-config', '-c',
+                                         'set fish_function_path (path dirname "$argv[1]")/../functions; '
+                                         'source "$argv[1]"; "$argv[2]"; or exit 1; '
+                                         'printf "%s\\\\0" "$PWD"',
+                                         str(aliases), name], env=env, cwd=self.repo,
+                                        capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, os.fsencode(destination) + b'\0')
+
+    @unittest.skipUnless(shutil.which('fish'), 'fish required')
+    def test_fish_worktree_aliases_change_current_shell_directory(self):
+        aliases = TV_ROOT.parent / 'fish/conf.d/z-aliases.fish'
+        destination = self.root / "directory with 'quote\nline"
+        destination.mkdir()
+        for name in ['worktree-cd', 'wtc']:
+            with self.subTest(command=name):
+                result = subprocess.run(['fish', '--no-config', '-c',
+                                         'source "$argv[1]"; '
+                                         'function worktree-cd; builtin cd -- "$argv[1]"; end; '
+                                         '"$argv[2]" "$argv[3]"; or exit 1; printf "%s" "$PWD"',
+                                         str(aliases), name, str(destination)],
+                                        cwd=self.repo, env=self.env, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout, os.fsencode(destination))
+
+    @unittest.skipUnless(shutil.which('fish'), 'fish required')
+    def test_fish_session_aliases_forward_arguments_and_status(self):
+        aliases = TV_ROOT.parent / 'fish/conf.d/z-aliases.fish'
+        args = ["repo with 'quote\nline", '--help']
+        for name in ['worktree-session', 'wts']:
+            with self.subTest(command=name):
+                result = subprocess.run(['fish', '--no-config', '-c',
+                                         'source "$argv[1]"; '
+                                         'function worktree-session; printf "%s\\n" $argv; return 37; end; '
+                                         '"$argv[2]" $argv[3..]', str(aliases), name, *args],
+                                        cwd=self.repo, env=self.env, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 37, result.stderr)
+                self.assertEqual(result.stdout, b''.join(os.fsencode(arg) + b'\n' for arg in args))
+
+    @unittest.skipUnless(shutil.which('fish'), 'fish required')
+    def test_fish_worktree_functions_autoload_without_legacy_commands(self):
+        fish_root = TV_ROOT.parent / 'fish'
         result = subprocess.run(['fish', '--no-config', '-c',
-                                 'source "$argv[1]"; tv-worktree; or exit 1; printf "%s\\\\0" "$PWD"',
-                                 str(function)], env=env, cwd=self.repo, capture_output=True)
+                                 'set fish_function_path "$argv[1]/functions"; '
+                                 'source "$argv[1]/conf.d/z-aliases.fish"; '
+                                 'functions -q worktree-cd worktree-session wtc wts; or exit 1; '
+                                 'for name in tv-worktree tvn tvw; '
+                                 'if functions -q "$name"; exit 2; end; end', str(fish_root)],
+                                cwd=self.repo, env=self.env, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, os.fsencode(destination) + b'\0')
 
     def test_clipboard_not_tmux(self):
         with patch.object(h.shutil, 'which', side_effect=lambda exe: '/bin/pbcopy' if exe == 'pbcopy' else None), patch.object(h, 'run') as run:

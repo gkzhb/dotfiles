@@ -3,6 +3,10 @@ alias t=tuios
 alias tn='tuios new'
 alias tsn='tuios run-command ShowNotification'
 
+# Worktree navigation: wt = worktree, c = cd, s = session.
+alias wtc='worktree-cd'
+alias wts='worktree-session'
+
 # systemd
 if type -q systemctl
   alias s="sudo systemctl"
