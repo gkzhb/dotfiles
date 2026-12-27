@@ -3,7 +3,7 @@
     "magpie": {
       "api": "openai-completions",
       "apiKey": "magpie",
-      "baseUrl": "http://127.0.0.1:3425/v1",
+      "baseUrl": "https://magpie.gkzhb.top/v1",
       "compat": {
         "sendSessionAffinityHeaders": true
       },
